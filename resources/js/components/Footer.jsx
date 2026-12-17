@@ -1,118 +1,126 @@
 import React from 'react';
-import { Mail, Phone, MapPin, Instagram, Globe } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageSquare, ArrowRight } from 'lucide-react';
 import { trackPixelEvent, trackGaEvent } from '../utils/pixel';
 import FloatingWhatsApp from './FloatingWhatsApp';
 
 export default function Footer({ settings }) {
     const whatsappNumber = settings?.whatsapp_number || '6281330012100';
     const email = settings?.email || 'support@inxdvi.com';
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+        'Halo INXDVI, saya tertarik konsultasi pembuatan website atau aplikasi bisnis.'
+    )}`;
 
     return (
         <>
-            <footer className="bg-[#FAF6EE] border-t-2 border-slate-900 py-16">
-            <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10">
-                
-                {/* Branding Column */}
-                <div className="md:col-span-4 space-y-4">
-                    <img 
-                        src="/images/logo_transparent1.webp" 
-                        className="h-12 w-auto object-contain" 
-                        alt="INXDVI Logo"
-                        loading="lazy"
-                        width="144"
-                        height="48"
-                    />
-                    <p className="text-slate-700 text-xs md:text-sm font-medium leading-relaxed">
-                        Pionir solusi digital premium untuk automasi operasional usaha Anda. 
-                        Kami bantu bisnis Anda berkembang lebih cepat dengan sistem terintegrasi yang andal.
-                    </p>
-                    <div className="flex gap-3 pt-2">
-                        <a href="#" className="w-8 h-8 bg-white border-2 border-slate-900 flex items-center justify-center text-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_rgba(15,23,42,1)] transition-all">
-                            <Instagram size={14} />
-                        </a>
-                        <a href="#" className="w-8 h-8 bg-white border-2 border-slate-900 flex items-center justify-center text-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_rgba(15,23,42,1)] transition-all">
-                            <Globe size={14} />
-                        </a>
+            <footer className="bg-slate-900 text-white rounded-t-[2rem] md:rounded-t-[3rem] border-t-2 border-slate-900 pt-16 pb-6 overflow-hidden">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-14">
+                    {/* Big Closing CTA Banner */}
+                    <div className="bg-blue-600 border-2 border-white/20 rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                        <div className="space-y-2 max-w-2xl">
+                            <h2 className="text-2xl sm:text-4xl font-display font-bold text-white leading-tight">
+                                Waktunya Bikin Bisnismu Lebih Mudah Dapat Order
+                            </h2>
+                            <p className="text-base text-white/90 leading-relaxed">
+                                Konsultasi gratis atau coba demo sistem kami lebih dulu sebelum memulai proyek.
+                            </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0">
+                            <a
+                                href={whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => {
+                                    trackPixelEvent('Contact', { position: 'footer_cta' });
+                                    trackGaEvent('whatsapp_click', { position: 'footer_cta' });
+                                }}
+                                className="px-6 py-3.5 bg-white text-slate-900 hover:bg-slate-100 rounded-full text-base font-bold border-2 border-slate-900 flex items-center justify-center gap-2 transition-colors"
+                            >
+                                <MessageSquare size={18} className="text-blue-600" />
+                                <span>Chat WhatsApp</span>
+                            </a>
+                            <a
+                                href="/demo"
+                                onClick={() => trackGaEvent('open_demo', { source: 'footer_cta' })}
+                                className="px-6 py-3.5 bg-slate-900 text-white hover:bg-slate-800 rounded-full text-base font-bold border-2 border-white/30 flex items-center justify-center gap-2 transition-colors"
+                            >
+                                <span>Coba Demo</span>
+                                <ArrowRight size={18} />
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Links & Contact Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-10 border-b border-white/15 pb-12">
+                        <div className="md:col-span-5 space-y-4">
+                            <span className="text-2xl font-display font-bold text-white block">
+                                INXDVI<span className="text-blue-500">.</span>
+                            </span>
+                            <p className="text-slate-300 text-base leading-relaxed max-w-md">
+                                Jasa pembuatan website, aplikasi kasir, dan sistem custom untuk membantu operasional bisnis Anda lebih rapi dan mudah menerima order.
+                            </p>
+                        </div>
+
+                        <div className="md:col-span-3 space-y-4">
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-blue-400">
+                                Navigasi
+                            </h3>
+                            <ul className="space-y-2.5 text-base text-slate-300 font-medium">
+                                <li><a href="/#masalah" className="hover:text-white transition-colors">Masalah</a></li>
+                                <li><a href="/#solusi" className="hover:text-white transition-colors">Solusi</a></li>
+                                <li><a href="/#penawaran" className="hover:text-white transition-colors">Paket</a></li>
+                                <li><a href="/demo" className="hover:text-white transition-colors">Demo Aplikasi</a></li>
+                                <li><a href="/blog" className="hover:text-white transition-colors">Blog</a></li>
+                            </ul>
+                        </div>
+
+                        <div className="md:col-span-4 space-y-4">
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-blue-400">
+                                Hubungi Kami
+                            </h3>
+                            <ul className="space-y-3 text-base text-slate-300 font-medium">
+                                <li className="flex items-center gap-2.5">
+                                    <Phone className="text-blue-400 shrink-0" size={16} />
+                                    <a
+                                        href={`https://wa.me/${whatsappNumber}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={() => {
+                                            trackPixelEvent('Contact', { position: 'footer' });
+                                            trackGaEvent('whatsapp_click', { position: 'footer' });
+                                        }}
+                                        className="hover:text-white hover:underline"
+                                    >
+                                        +{whatsappNumber}
+                                    </a>
+                                </li>
+                                <li className="flex items-center gap-2.5">
+                                    <Mail className="text-blue-400 shrink-0" size={16} />
+                                    <a href={`mailto:${email}`} className="hover:text-white hover:underline">
+                                        {email}
+                                    </a>
+                                </li>
+                                <li className="flex items-start gap-2.5">
+                                    <MapPin className="text-blue-400 shrink-0 mt-1" size={16} />
+                                    <span>Indonesia</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-400">
+                        <span>&copy; {new Date().getFullYear()} INXDVI.COM</span>
+                        <span>Website &amp; Aplikasi Bisnis</span>
                     </div>
                 </div>
 
-                {/* Navigation Links Column */}
-                <div className="md:col-span-3 md:col-start-6 space-y-4">
-                    <h4 className="text-slate-900 font-extrabold text-xs font-mono uppercase tracking-wider">
-                        Sitemap
-                    </h4>
-                    <ul className="space-y-2 text-xs md:text-sm text-slate-700 font-medium">
-                        <li>
-                            <a href="/#masalah" className="hover:text-blue-600 transition-colors">
-                                Masalah Operasional
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/#solusi" className="hover:text-blue-600 transition-colors">
-                                Solusi Automasi
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/#penawaran" className="hover:text-blue-600 transition-colors">
-                                Paket & Harga
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/demo" className="hover:text-blue-600 transition-colors">
-                                Demo Langsung
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/blog" className="hover:text-blue-600 transition-colors">
-                                Blog & Artikel
-                            </a>
-                        </li>
-                    </ul>
+                {/* Full-width INXDVI display typography */}
+                <div className="mt-8 px-2 select-none pointer-events-none" aria-hidden="true">
+                    <p className="text-[20vw] leading-[0.82] font-display font-bold tracking-tighter text-center text-white/10">
+                        INXDVI
+                    </p>
                 </div>
-
-                {/* Contact Column */}
-                <div className="md:col-span-4 space-y-4">
-                    <h4 className="text-slate-900 font-extrabold text-xs font-mono uppercase tracking-wider">
-                        Hubungi Kami
-                    </h4>
-                    <ul className="space-y-3 text-xs md:text-sm text-slate-700 font-medium">
-                        <li className="flex items-center gap-2">
-                            <Phone className="text-blue-600 flex-shrink-0" size={14} />
-                            <a 
-                                href={`https://wa.me/${whatsappNumber}`} 
-                                target="_blank" 
-                                rel="noopener noreferrer" 
-                                onClick={() => {
-                                    trackPixelEvent('Contact', { position: 'footer' });
-                                    trackGaEvent('whatsapp_click', { position: 'footer' });
-                                }}
-                                className="hover:underline hover:text-blue-600"
-                            >
-                                +{whatsappNumber}
-                            </a>
-                        </li>
-                        <li className="flex items-center gap-2">
-                            <Mail className="text-blue-600 flex-shrink-0" size={14} />
-                            <a href={`mailto:${email}`} className="hover:underline hover:text-blue-600">
-                                {email}
-                            </a>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <MapPin className="text-blue-600 flex-shrink-0 mt-0.5" size={14} />
-                            <span>Surabaya, Jawa Timur, Indonesia</span>
-                        </li>
-                    </ul>
-                </div>
-
-            </div>
-
-            {/* Bottom Bar */}
-            <div className="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t-2 border-slate-900/10 text-center text-xs text-slate-500 font-medium">
-                &copy; {new Date().getFullYear()} INXDVI.COM. All rights reserved. 
-                <span className="block sm:inline sm:ml-2">Dibuat dengan dedikasi untuk akselerasi bisnis lokal.</span>
-            </div>
-        </footer>
-        <FloatingWhatsApp settings={settings} />
+            </footer>
+            <FloatingWhatsApp settings={settings} />
         </>
     );
 }
