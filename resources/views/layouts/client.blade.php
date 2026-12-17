@@ -3,14 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'INXDVI.COM — Solusi Digital Premium')</title>
-    <link rel="icon" type="image/png" href="/images/logo_transparent1.png">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'INXDVI — Jasa Pembuatan Website & Aplikasi')</title>
+    <meta name="description" content="@yield('meta_description', 'Web dan aplikasi yang bikin bisnismu lebih gampang dapat order. Jasa pembuatan website, aplikasi kasir, dan sistem custom untuk bisnis Anda.')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="icon" type="image/webp" href="{{ asset('images/logo_transparent1.webp') }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}">
 
-    <!-- CSS / Fonts / CDNs -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <!-- Open Graph -->
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:site_name" content="INXDVI">
+    <meta property="og:title" content="@yield('title', 'INXDVI — Jasa Pembuatan Website & Aplikasi')">
+    <meta property="og:description" content="@yield('meta_description', 'Web dan aplikasi yang bikin bisnismu lebih gampang dapat order. Jasa pembuatan website, aplikasi kasir, dan sistem custom untuk bisnis Anda.')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset('images/og-inxdvi.png'))">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', 'INXDVI — Jasa Pembuatan Website & Aplikasi')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Web dan aplikasi yang bikin bisnismu lebih gampang dapat order. Jasa pembuatan website, aplikasi kasir, dan sistem custom untuk bisnis Anda.')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/og-inxdvi.png'))">
+
+    <!-- Structured Data: Organization -->
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => 'INXDVI',
+        'url' => url('/'),
+        'logo' => asset('images/logo_transparent1.webp'),
+        'email' => $settings['email'] ?? 'support@inxdvi.com',
+        'contactPoint' => [
+            '@type' => 'ContactPoint',
+            'telephone' => '+' . ($settings['whatsapp_number'] ?? '6281330012100'),
+            'contactType' => 'customer service',
+            'areaServed' => 'ID',
+            'availableLanguage' => ['Indonesian'],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+    @stack('structured_data')
+
     <!-- Clash Display & Satoshi Fonts from Fontshare -->
-    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&f[]=clash-display@200,300,400,500,600,700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&f[]=clash-display@600,700&display=swap" rel="stylesheet">
 
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
@@ -48,7 +86,7 @@
     </script>
     @endif
 </head>
-<body class="bg-[#FDFBF7] text-slate-900 antialiased selection:bg-blue-500/20 selection:text-blue-600 overflow-x-hidden">
+<body class="bg-[#FDFBF7] text-slate-900 text-base antialiased selection:bg-blue-500/20 selection:text-blue-600 overflow-x-hidden">
     @yield('content')
 </body>
 </html>

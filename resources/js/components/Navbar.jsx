@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, MessageSquare, PhoneCall } from 'lucide-react';
-import { trackPixelEvent } from '../utils/pixel';
+import { trackPixelEvent, trackGaEvent } from '../utils/pixel';
 
 export default function Navbar({ settings }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -31,9 +31,11 @@ export default function Navbar({ settings }) {
                 {/* Brand Logo */}
                 <a href="/" className="flex items-center gap-3">
                     <img 
-                        src="/images/logo_transparent1.png" 
+                        src="/images/logo_transparent1.webp" 
                         className="h-10 w-auto object-contain" 
                         alt="INXDVI Logo"
+                        width="120"
+                        height="40"
                     />
                 </a>
 
@@ -63,7 +65,10 @@ export default function Navbar({ settings }) {
                         href={whatsappUrl}
                         target="_blank" 
                         rel="noopener noreferrer"
-                        onClick={() => trackPixelEvent('Contact', { position: 'navbar_desktop' })}
+                        onClick={() => {
+                            trackPixelEvent('Contact', { position: 'navbar_desktop' });
+                            trackGaEvent('whatsapp_click', { position: 'navbar_desktop' });
+                        }}
                         className="hidden md:flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white text-xs font-bold border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] transition-all"
                     >
                         <PhoneCall size={14} />

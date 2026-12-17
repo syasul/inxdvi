@@ -16,6 +16,9 @@ Route::get('/demo', [\App\Http\Controllers\Front\PageController::class, 'demoInd
 Route::get('/blog', [\App\Http\Controllers\Front\PageController::class, 'blogIndex'])->name('client.blog.index');
 Route::get('/blog/{slug}', [\App\Http\Controllers\Front\PageController::class, 'blogShow'])->name('client.blog.show');
 Route::get('/sitemap.xml', [\App\Http\Controllers\Front\PageController::class, 'sitemap'])->name('client.sitemap');
+Route::post('/konsultasi', [\App\Http\Controllers\Front\LeadController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('client.lead.store');
 
 // Admin Routes
 Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {

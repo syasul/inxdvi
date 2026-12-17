@@ -1,6 +1,6 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Instagram, Globe } from 'lucide-react';
-import { trackPixelEvent } from '../utils/pixel';
+import { trackPixelEvent, trackGaEvent } from '../utils/pixel';
 import FloatingWhatsApp from './FloatingWhatsApp';
 
 export default function Footer({ settings }) {
@@ -15,9 +15,12 @@ export default function Footer({ settings }) {
                 {/* Branding Column */}
                 <div className="md:col-span-4 space-y-4">
                     <img 
-                        src="/images/logo_transparent1.png" 
+                        src="/images/logo_transparent1.webp" 
                         className="h-12 w-auto object-contain" 
                         alt="INXDVI Logo"
+                        loading="lazy"
+                        width="144"
+                        height="48"
                     />
                     <p className="text-slate-700 text-xs md:text-sm font-medium leading-relaxed">
                         Pionir solusi digital premium untuk automasi operasional usaha Anda. 
@@ -79,7 +82,10 @@ export default function Footer({ settings }) {
                                 href={`https://wa.me/${whatsappNumber}`} 
                                 target="_blank" 
                                 rel="noopener noreferrer" 
-                                onClick={() => trackPixelEvent('Contact', { position: 'footer' })}
+                                onClick={() => {
+                                    trackPixelEvent('Contact', { position: 'footer' });
+                                    trackGaEvent('whatsapp_click', { position: 'footer' });
+                                }}
                                 className="hover:underline hover:text-blue-600"
                             >
                                 +{whatsappNumber}

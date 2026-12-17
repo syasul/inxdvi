@@ -17,31 +17,13 @@
         <priority>0.8</priority>
     </url>
 
-    <!-- Services -->
-    @foreach($services as $service)
-    <url>
-        <loc>{{ url('/') }}#solusi</loc>
-        <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    @endforeach
-
-    <!-- Portfolios -->
-    @foreach($portfolios as $portfolio)
-    <url>
-        <loc>{{ url('/') }}#portfolio</loc>
-        <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    @endforeach
-
     <!-- Blog Articles -->
     @foreach($articles as $article)
     <url>
         <loc>{{ route('client.blog.show', $article->slug) }}</loc>
         <lastmod>{{ $article->updated_at->tz('UTC')->toAtomString() }}</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
+        <priority>0.7</priority>
     </url>
     @endforeach
 </urlset>
