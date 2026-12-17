@@ -61,7 +61,7 @@ export default function BlogIndex({ articles, settings }) {
             <Navbar settings={settings} />
 
             {/* Header Area */}
-            <header className="relative pt-28 pb-14 px-4 sm:px-6 text-center border-b-2 border-slate-900 bg-white">
+            <header className="relative pt-28 pb-14 px-4 sm:px-6 text-center border-b-2 border-slate-900 retro-grid">
                 <div className="max-w-3xl mx-auto space-y-5">
                     <span className="text-sm uppercase tracking-wider text-blue-600 font-bold block">
                         Blog &amp; Wawasan

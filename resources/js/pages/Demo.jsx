@@ -73,7 +73,7 @@ export default function Demo({ appDemos, settings }) {
             <Navbar settings={settings} />
 
             {/* Header Area */}
-            <header className="relative pt-28 pb-14 px-4 sm:px-6 text-center border-b-2 border-slate-900 bg-white">
+            <header className="relative pt-28 pb-14 px-4 sm:px-6 text-center border-b-2 border-slate-900 retro-grid">
                 <div className="max-w-3xl mx-auto space-y-4">
                     <span className="text-sm uppercase tracking-wider text-blue-600 font-bold block">
                         Demo Aplikasi (Data Contoh)
@@ -91,17 +91,26 @@ export default function Demo({ appDemos, settings }) {
             <section className="py-10 px-4 sm:px-6 bg-[#FAF6EE] border-b-2 border-slate-900">
                 <div className="max-w-6xl mx-auto space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-white border-2 border-slate-900 p-5 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)]">
-                            <span className="text-sm font-bold text-blue-600 block mb-1">Langkah 1</span>
-                            <p className="text-base font-bold text-slate-900">Pilih industri &amp; buka aplikasi demo</p>
+                        <div className="bg-white border-2 border-slate-900 p-5 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-start gap-3.5">
+                            <span className="w-8 h-8 bg-blue-600 text-white border-2 border-slate-900 flex items-center justify-center font-bold shrink-0">1</span>
+                            <div>
+                                <span className="text-sm font-bold text-blue-600 block">Langkah 1</span>
+                                <p className="text-base font-bold text-slate-900">Pilih industri &amp; buka aplikasi demo</p>
+                            </div>
                         </div>
-                        <div className="bg-white border-2 border-slate-900 p-5 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)]">
-                            <span className="text-sm font-bold text-blue-600 block mb-1">Langkah 2</span>
-                            <p className="text-base font-bold text-slate-900">Masuk dengan akun contoh yang tersedia</p>
+                        <div className="bg-white border-2 border-slate-900 p-5 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-start gap-3.5">
+                            <span className="w-8 h-8 bg-blue-600 text-white border-2 border-slate-900 flex items-center justify-center font-bold shrink-0">2</span>
+                            <div>
+                                <span className="text-sm font-bold text-blue-600 block">Langkah 2</span>
+                                <p className="text-base font-bold text-slate-900">Masuk dengan akun contoh yang tersedia</p>
+                            </div>
                         </div>
-                        <div className="bg-white border-2 border-slate-900 p-5 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)]">
-                            <span className="text-sm font-bold text-blue-600 block mb-1">Langkah 3</span>
-                            <p className="text-base font-bold text-slate-900">Klik &ldquo;Saya mau seperti ini&rdquo; bila cocok</p>
+                        <div className="bg-white border-2 border-slate-900 p-5 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-start gap-3.5">
+                            <span className="w-8 h-8 bg-blue-600 text-white border-2 border-slate-900 flex items-center justify-center font-bold shrink-0">3</span>
+                            <div>
+                                <span className="text-sm font-bold text-blue-600 block">Langkah 3</span>
+                                <p className="text-base font-bold text-slate-900">Klik &ldquo;Saya mau seperti ini&rdquo; bila cocok</p>
+                            </div>
                         </div>
                     </div>
 

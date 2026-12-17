@@ -151,7 +151,7 @@ export default function BlogShow({ article, recentArticles, settings }) {
 
                     {/* Ringkasan di awal */}
                     {article.excerpt && (
-                        <div className="bg-[#FAF6EE] border-2 border-slate-900 p-5 space-y-1.5">
+                        <div className="bg-[#FAF6EE] border-2 border-slate-900 border-l-8 border-l-blue-600 p-5 space-y-1.5">
                             <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
                                 Ringkasan Artikel
                             </span>
