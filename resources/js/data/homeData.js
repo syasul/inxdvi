@@ -78,7 +78,7 @@ export const DEFAULT_SOLUTIONS = [
         title: 'Aplikasi Kasir & Rekap Otomatis',
         desc: 'Pencatatan transaksi, stok, dan laporan harian tersimpan otomatis dalam satu dashboard yang bisa dipantau kapan saja.',
         tag: 'Menjawab Rekap Manual',
-        preview: '/images/og-inxdvi.png',
+        preview: '/images/hero_workspace.webp',
     },
     {
         title: 'Fondasi SEO & Performa Cepat',

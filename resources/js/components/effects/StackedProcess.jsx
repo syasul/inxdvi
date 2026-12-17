@@ -17,7 +17,8 @@ function ProcessCard({ item, idx, total, useSticky, containerRef }) {
     const scale = useTransform(scrollYProgress, [start, end], [1, idx === total - 1 ? 1 : 0.95]);
 
     // Top offset increases by 16px per card (80px, 96px, 112px, 128px)
-    const stickyTop = 80 + idx * 16;
+    // Offset clears the floating pill navbar, then +16px per card
+    const stickyTop = 108 + idx * 16;
 
     return (
         <motion.div
