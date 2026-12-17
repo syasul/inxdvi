@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -139,8 +139,14 @@ const FALLBACK_DEMOS = [
 
 export default function Home({ services, packages, faqs, appDemos, settings, homeContents }) {
     const [activeFaq, setActiveFaq] = useState(0);
+    const [parallaxY, setParallaxY] = useState(0);
+    const [horizontalX, setHorizontalX] = useState(0);
+    const [horizontalProgress, setHorizontalProgress] = useState(0);
+    const horizontalSectionRef = useRef(null);
+    const horizontalViewportRef = useRef(null);
+    const horizontalTrackRef = useRef(null);
 
-    // Respect prefers-reduced-motion for scroll-reveal fade-up (~0.3s)
+    // Respect prefers-reduced-motion for scroll-reveal, parallax, and horizontal scroll
     useEffect(() => {
         if (typeof window === 'undefined') return;
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,23 +154,60 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
 
         if (prefersReduced || !('IntersectionObserver' in window)) {
             elements.forEach((el) => el.classList.add('is-visible'));
-            return;
+        } else {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.12 }
+            );
+            elements.forEach((el) => observer.observe(el));
         }
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.12 }
-        );
+        if (prefersReduced) return;
 
-        elements.forEach((el) => observer.observe(el));
-        return () => observer.disconnect();
+        let rafId = null;
+        const handleScroll = () => {
+            if (rafId) return;
+            rafId = window.requestAnimationFrame(() => {
+                const scrollY = window.scrollY;
+                setParallaxY(Math.min(scrollY * 0.12, 48));
+
+                const section = horizontalSectionRef.current;
+                const viewport = horizontalViewportRef.current;
+                const track = horizontalTrackRef.current;
+
+                if (section && viewport && track && window.innerWidth >= 1024) {
+                    const rect = section.getBoundingClientRect();
+                    const scrollable = section.offsetHeight - window.innerHeight;
+                    const maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);
+                    if (scrollable > 0) {
+                        const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+                        setHorizontalProgress(progress);
+                        setHorizontalX(progress * maxShift);
+                    }
+                } else {
+                    setHorizontalX(0);
+                    setHorizontalProgress(0);
+                }
+                rafId = null;
+            });
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', handleScroll, { passive: true });
+        handleScroll();
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', handleScroll);
+            if (rafId) window.cancelAnimationFrame(rafId);
+        };
     }, []);
 
     const whatsappNumber = settings?.whatsapp_number || '6281330012100';
@@ -195,7 +238,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
     const faqItems = faqs && faqs.length > 0 ? faqs : DEFAULT_FAQS;
 
     return (
-        <div className="bg-[#FDFBF7] min-h-screen text-slate-900 font-sans text-base overflow-x-hidden">
+        <div className="bg-[#FDFBF7] min-h-screen text-slate-900 font-sans text-base overflow-x-clip">
             <Helmet>
                 <title>{pageTitle}</title>
                 <meta name="description" content={pageDesc} />
@@ -247,7 +290,10 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                         </div>
                     </div>
 
-                    <div className="lg:col-span-5">
+                    <div
+                        className="lg:col-span-5 will-change-transform"
+                        style={{ transform: `translate3d(0, ${parallaxY}px, 0)` }}
+                    >
                         <div className="bg-white border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)] overflow-hidden">
                             {/* Retro Browser Chrome */}
                             <div className="px-4 py-2.5 bg-[#FAF6EE] border-b-2 border-slate-900 flex items-center justify-between">
@@ -367,10 +413,10 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                 </div>
             </section>
 
-            {/* 4. SOLUSI (#solusi) */}
+            {/* 4. SOLUSI (#solusi) - Pinned Left Column + Scrolling Cards */}
             <section id="solusi" className="py-20 px-4 sm:px-6 bg-white border-b-2 border-slate-900">
-                <div className="max-w-7xl mx-auto">
-                    <div className="max-w-2xl mb-12 space-y-3 reveal-fade-up">
+                <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                    <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4 reveal-fade-up">
                         <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
                             Solusi Kami
                         </span>
@@ -380,29 +426,38 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                         <p className="text-base text-slate-700 leading-relaxed">
                             Kami merancang website dan aplikasi sesuai kebutuhan nyata usaha Anda agar lebih mudah dikelola dan siap menerima order.
                         </p>
+                        <div className="pt-2">
+                            <a
+                                href="#konsultasi"
+                                className="inline-flex items-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white text-base font-bold border-2 border-slate-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] transition-all"
+                            >
+                                <span>Diskusikan Solusi</span>
+                                <ArrowRight size={18} />
+                            </a>
+                        </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="lg:col-span-7 space-y-6">
                         {solutionCards.map((item, idx) => (
                             <div
                                 key={item.id || idx}
-                                className="bg-[#FDFBF7] border-2 border-slate-900 p-6 sm:p-7 shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 transition-transform reveal-fade-up flex flex-col justify-between space-y-5"
+                                className="bg-[#FDFBF7] border-2 border-slate-900 p-6 sm:p-8 shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 transition-transform reveal-fade-up flex flex-col justify-between space-y-5"
                             >
-                                <div className="space-y-3">
-                                    <div className="w-10 h-10 bg-blue-600 text-white border-2 border-slate-900 flex items-center justify-center">
-                                        <Layers size={20} />
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="w-12 h-12 bg-blue-600 text-white border-2 border-slate-900 flex items-center justify-center shrink-0">
+                                        <Layers size={22} />
                                     </div>
-                                    <h3 className="text-xl font-display font-bold text-slate-900">
+                                    <span className="px-3 py-1 bg-white border border-slate-900 text-sm font-bold text-blue-600">
+                                        {item.tag || DEFAULT_SOLUTIONS[idx]?.tag || 'Solusi Terintegrasi'}
+                                    </span>
+                                </div>
+                                <div className="space-y-2">
+                                    <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-900">
                                         {item.title}
                                     </h3>
                                     <p className="text-base text-slate-700 leading-relaxed">
                                         {item.description || item.desc}
                                     </p>
-                                </div>
-                                <div className="pt-4 border-t-2 border-slate-900/10">
-                                    <span className="text-sm font-bold text-blue-600">
-                                        {item.tag || DEFAULT_SOLUTIONS[idx]?.tag || 'Solusi Terintegrasi'}
-                                    </span>
                                 </div>
                             </div>
                         ))}
@@ -513,44 +568,73 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                 </section>
             )}
 
-            {/* 7. PROSES KERJA */}
-            <section className="py-20 px-4 sm:px-6 bg-white border-b-2 border-slate-900">
-                <div className="max-w-7xl mx-auto">
-                    <div className="max-w-2xl mb-12 space-y-3 reveal-fade-up">
-                        <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
-                            Proses Kerja
-                        </span>
-                        <h2 className="text-2xl sm:text-4xl font-display font-bold text-slate-900 leading-tight">
-                            4 Tahap Pengerjaan yang Jelas &amp; Terukur
-                        </h2>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-                        <div className="hidden lg:block absolute top-11 left-12 right-12 h-0.5 bg-slate-900/20 z-0" aria-hidden="true"></div>
-                        {PROCESS_STEPS.map((item) => {
-                            const IconComp = item.icon;
-                            return (
-                                <div
-                                    key={item.step}
-                                    className="bg-[#FDFBF7] border-2 border-slate-900 p-6 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 transition-transform reveal-fade-up space-y-4 relative z-10"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <span className="px-3 py-1 bg-blue-600 text-white border border-slate-900 text-sm font-bold">
-                                            Tahap {item.step}
-                                        </span>
-                                        <div className="w-10 h-10 bg-white border-2 border-slate-900 flex items-center justify-center">
-                                            <IconComp size={20} className="text-slate-900" />
-                                        </div>
-                                    </div>
-                                    <h3 className="text-xl font-display font-bold text-slate-900">
-                                        {item.title}
-                                    </h3>
-                                    <p className="text-base text-slate-700 leading-relaxed">
-                                        {item.desc}
-                                    </p>
+            {/* 7. PROSES KERJA - Pinned Horizontal Scroll (Desktop) & Swipe Track (Mobile) */}
+            <section
+                ref={horizontalSectionRef}
+                className="bg-white border-b-2 border-slate-900 lg:h-[220vh] relative"
+            >
+                <div className="lg:sticky lg:top-0 lg:h-screen lg:flex lg:flex-col lg:justify-center py-20 lg:py-0 px-4 sm:px-6 overflow-hidden">
+                    <div className="max-w-7xl mx-auto w-full space-y-10">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                            <div className="max-w-2xl space-y-3">
+                                <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
+                                    Proses Kerja
+                                </span>
+                                <h2 className="text-2xl sm:text-4xl font-display font-bold text-slate-900 leading-tight">
+                                    4 Tahap Pengerjaan yang Jelas &amp; Terukur
+                                </h2>
+                            </div>
+                            <div className="hidden lg:flex items-center gap-3">
+                                <span className="text-sm font-bold text-slate-600">Geser ke bawah untuk melihat alur</span>
+                                <div className="w-32 h-2.5 bg-[#FAF6EE] border border-slate-900 overflow-hidden">
+                                    <div
+                                        className="h-full bg-blue-600 transition-transform duration-75 origin-left"
+                                        style={{ transform: `scaleX(${Math.max(0.15, horizontalProgress)})` }}
+                                    ></div>
                                 </div>
-                            );
-                        })}
+                            </div>
+                        </div>
+
+                        {/* Mobile: horizontal snap-scroll; Desktop: scroll-driven horizontal translate */}
+                        <div
+                            ref={horizontalViewportRef}
+                            className="overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory"
+                        >
+                            <div
+                                ref={horizontalTrackRef}
+                                className="flex lg:w-max gap-6 will-change-transform transition-transform duration-75 ease-out"
+                                style={{
+                                    transform: horizontalX > 0 ? `translate3d(-${horizontalX}px, 0, 0)` : undefined,
+                                }}
+                            >
+                                {PROCESS_STEPS.map((item) => {
+                                    const IconComp = item.icon;
+                                    return (
+                                        <div
+                                            key={item.step}
+                                            className="w-[82vw] sm:w-[320px] lg:w-[380px] shrink-0 snap-start bg-[#FDFBF7] border-2 border-slate-900 p-7 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] flex flex-col justify-between space-y-6"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <span className="px-3.5 py-1 bg-blue-600 text-white border border-slate-900 text-sm font-bold">
+                                                    Tahap {item.step}
+                                                </span>
+                                                <div className="w-11 h-11 bg-white border-2 border-slate-900 flex items-center justify-center">
+                                                    <IconComp size={22} className="text-slate-900" />
+                                                </div>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <h3 className="text-2xl font-display font-bold text-slate-900">
+                                                    {item.title}
+                                                </h3>
+                                                <p className="text-base text-slate-700 leading-relaxed">
+                                                    {item.desc}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>

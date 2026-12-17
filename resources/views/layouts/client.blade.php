@@ -86,7 +86,7 @@
     </script>
     @endif
 </head>
-<body class="bg-[#FDFBF7] text-slate-900 text-base antialiased selection:bg-blue-500/20 selection:text-blue-600 overflow-x-hidden">
+<body class="bg-[#FDFBF7] text-slate-900 text-base antialiased selection:bg-blue-500/20 selection:text-blue-600 overflow-x-clip">
     @yield('content')
 </body>
 </html>
