@@ -3,13 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, PhoneCall } from 'lucide-react';
 import { trackPixelEvent, trackGaEvent } from '../utils/pixel';
 
+import { MOTION_TOKENS } from '../data/motionTokens';
+
 export default function Navbar({ settings }) {
     const [isOpen, setIsOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 36);
+            setIsScrolled(window.scrollY > 80);
         };
         window.addEventListener('scroll', handleScroll, { passive: true });
         handleScroll();
@@ -109,32 +111,49 @@ export default function Navbar({ settings }) {
                 </div>
             </motion.nav>
 
-            {/* Mobile Menu Dropdown */}
+            {/* Full-screen Mobile Menu */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
-                        initial={{ opacity: 0, y: -8 }}
+                        initial={{ opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2 }}
-                        className="md:hidden pointer-events-auto mt-2 mx-auto max-w-md bg-[#FAF6EE] border-2 border-slate-900 rounded-2xl shadow-[4px_4px_0_0_rgba(15,23,42,1)] p-4 flex flex-col gap-2"
+                        exit={{ opacity: 0, y: -12 }}
+                        transition={{ duration: MOTION_TOKENS.hoverDuration, ease: MOTION_TOKENS.ease }}
+                        className="md:hidden pointer-events-auto fixed inset-0 z-[70] bg-slate-900 text-white p-6 flex flex-col justify-between"
                     >
-                        {[
-                            { href: '/#masalah', label: 'Masalah' },
-                            { href: '/#solusi', label: 'Solusi' },
-                            { href: '/#penawaran', label: 'Paket' },
-                            { href: '/demo', label: 'Demo Aplikasi' },
-                            { href: '/blog', label: 'Blog' },
-                        ].map((link) => (
-                            <a
-                                key={link.href}
-                                href={link.href}
+                        <div className="flex items-center justify-between">
+                            <span className="text-2xl font-display font-bold">
+                                INXDVI<span className="text-blue-500">.</span>
+                            </span>
+                            <button
+                                type="button"
                                 onClick={() => setIsOpen(false)}
-                                className="px-4 py-2.5 rounded-xl border-2 border-slate-900 bg-white text-slate-900 font-bold text-base"
+                                aria-label="Tutup menu"
+                                className="w-10 h-10 rounded-full bg-white text-slate-900 border-2 border-slate-900 flex items-center justify-center cursor-pointer"
                             >
-                                {link.label}
-                            </a>
-                        ))}
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <div className="flex flex-col gap-3">
+                            {[
+                                { href: '/#masalah', label: 'Masalah' },
+                                { href: '/#solusi', label: 'Solusi' },
+                                { href: '/#penawaran', label: 'Paket' },
+                                { href: '/demo', label: 'Demo Aplikasi' },
+                                { href: '/blog', label: 'Blog' },
+                            ].map((link) => (
+                                <a
+                                    key={link.href}
+                                    href={link.href}
+                                    onClick={() => setIsOpen(false)}
+                                    className="px-5 py-4 rounded-2xl border-2 border-white/15 bg-white/5 hover:bg-blue-600 text-white font-display font-bold text-2xl transition-colors"
+                                >
+                                    {link.label}
+                                </a>
+                            ))}
+                        </div>
+
                         <a
                             href={whatsappUrl}
                             target="_blank"
@@ -144,9 +163,9 @@ export default function Navbar({ settings }) {
                                 trackPixelEvent('Contact', { position: 'navbar_mobile' });
                                 trackGaEvent('whatsapp_click', { position: 'navbar_mobile' });
                             }}
-                            className="px-4 py-3 rounded-xl border-2 border-slate-900 bg-blue-600 text-white font-bold text-base text-center flex items-center justify-center gap-2"
+                            className="px-6 py-4 rounded-full border-2 border-slate-900 bg-blue-600 text-white font-bold text-base text-center flex items-center justify-center gap-2"
                         >
-                            <PhoneCall size={16} />
+                            <PhoneCall size={18} />
                             <span>Konsultasi Gratis</span>
                         </a>
                     </motion.div>

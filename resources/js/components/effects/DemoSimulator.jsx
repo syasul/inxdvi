@@ -5,7 +5,6 @@ import {
     Minus,
     Trash2,
     Receipt,
-    Send,
     Bot,
     User,
     ShoppingCart,
@@ -14,50 +13,45 @@ import {
     RotateCcw,
     CheckCircle2,
 } from 'lucide-react';
+import { MOTION_TOKENS } from '../../data/motionTokens';
+import { SAMPLE_POS_PRODUCTS, SAMPLE_CHAT_PROMPTS } from '../../data/homeData';
+import { trackPixelEvent, trackGaEvent } from '../../utils/pixel';
 
-const SAMPLE_PRODUCTS = [
-    { id: 1, name: 'Kopi Susu Aren', category: 'Minuman', price: 22000 },
-    { id: 2, name: 'Matcha Latte', category: 'Minuman', price: 28000 },
-    { id: 3, name: 'Americano Dingin', category: 'Minuman', price: 18000 },
-    { id: 4, name: 'Roti Bakar Keju', category: 'Makanan', price: 25000 },
-    { id: 5, name: 'Croissant Cokelat', category: 'Makanan', price: 24000 },
-    { id: 6, name: 'Paket Hemat Pagi', category: 'Bundling', price: 39000 },
+const TABS = [
+    { id: 'kasir', label: 'Kasir', icon: ShoppingCart },
+    { id: 'balas', label: 'Balas Order', icon: MessageSquare },
+    { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
 ];
 
-const SAMPLE_ORDERS_DASHBOARD = [
-    { id: 'ORD-101', channel: 'Kasir Toko', items: '2x Kopi Susu Aren, 1x Roti Bakar', total: 69000, status: 'Selesai' },
-    { id: 'ORD-102', channel: 'Order WhatsApp', items: '3x Paket Hemat Pagi', total: 117000, status: 'Diproses' },
-    { id: 'ORD-103', channel: 'Kasir Toko', items: '1x Matcha Latte, 1x Croissant', total: 52000, status: 'Selesai' },
-];
+export default function DemoSimulator({ whatsappNumber = '6281330012100' }) {
+    const [activeTab, setActiveTab] = useState('kasir');
 
-export default function InteractiveSimulator() {
-    const [activeTab, setActiveTab] = useState('pos');
-
-    // POS State
-    const [cart, setCart] = useState([
-        { id: 1, name: 'Kopi Susu Aren', price: 22000, qty: 1 },
-    ]);
+    // Kasir state
+    const [cart, setCart] = useState([{ id: 1, name: 'Kopi Susu Aren', category: 'Minuman', price: 22000, qty: 1 }]);
     const [receipt, setReceipt] = useState(null);
-    const [cartBounceKey, setCartBounceKey] = useState(0);
 
-    // WhatsApp Chat State
-    const [chatInput, setChatInput] = useState('');
+    // Dashboard live bar chart state (updates from Kasir transactions)
+    const [categoryTotals, setCategoryTotals] = useState({
+        Minuman: 88000,
+        Makanan: 73000,
+        Bundling: 39000,
+    });
+    const [completedCount, setCompletedCount] = useState(3);
+
+    // Balas Order state
     const [chatMessages, setChatMessages] = useState([
         {
             sender: 'ai',
-            text: 'Halo! Ini simulasi balas order otomatis (data contoh). Coba ketik "pesan kopi" atau klik tombol cepat di bawah.',
+            text: 'Halo! Pilih salah satu pesan contoh di bawah untuk melihat simulasi balasan otomatis.',
         },
     ]);
-
-    // Dashboard filter state
-    const [channelFilter, setChannelFilter] = useState('Semua');
+    const [isTyping, setIsTyping] = useState(false);
 
     const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
 
     const addToCart = (product) => {
         setReceipt(null);
-        setCartBounceKey((k) => k + 1);
         setCart((prev) => {
             const existing = prev.find((i) => i.id === product.id);
             if (existing) {
@@ -81,6 +75,18 @@ export default function InteractiveSimulator() {
 
     const handlePay = () => {
         if (cart.length === 0) return;
+
+        // Update Dashboard bar chart from completed Kasir transaction
+        setCategoryTotals((prev) => {
+            const next = { ...prev };
+            cart.forEach((item) => {
+                const cat = item.category || 'Minuman';
+                next[cat] = (next[cat] || 0) + item.price * item.qty;
+            });
+            return next;
+        });
+        setCompletedCount((c) => c + 1);
+
         setReceipt({
             number: `INV-${Math.floor(1000 + Math.random() * 9000)}`,
             time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
@@ -90,51 +96,42 @@ export default function InteractiveSimulator() {
         setCart([]);
     };
 
-    const sendChat = (textToSend) => {
-        const text = (textToSend ?? chatInput).trim();
-        if (!text) return;
-        if (textToSend === undefined) setChatInput('');
-
-        const lower = text.toLowerCase();
-        let reply =
-            'Pesanan contoh Anda sudah dicatat sistem. Di versi asli, order langsung masuk ke rekap kasir & notifikasi admin.';
-        if (lower.includes('kopi') || lower.includes('pesan') || lower.includes('menu')) {
-            reply =
-                'Siap! Menu contoh tersedia: Kopi Susu Aren (Rp 22.000) & Paket Hemat Pagi (Rp 39.000). Mau dikirimkan link order?';
-        } else if (lower.includes('kasir') || lower.includes('stok')) {
-            reply =
-                'Setiap order yang dikonfirmasi otomatis memotong stok dan masuk ke laporan harian owner.';
-        }
-
-        setChatMessages((prev) => [
-            ...prev,
-            { sender: 'user', text },
-            { sender: 'ai', text: reply },
-        ]);
+    const handleReset = () => {
+        setReceipt(null);
+        setCart([{ id: 1, name: 'Kopi Susu Aren', category: 'Minuman', price: 22000, qty: 1 }]);
     };
 
-    const filteredDashboardOrders =
-        channelFilter === 'Semua'
-            ? SAMPLE_ORDERS_DASHBOARD
-            : SAMPLE_ORDERS_DASHBOARD.filter((o) => o.channel === channelFilter);
+    const handleSelectPrompt = (item) => {
+        if (isTyping) return;
+        setChatMessages((prev) => [...prev, { sender: 'user', text: item.prompt }]);
+        setIsTyping(true);
+        window.setTimeout(() => {
+            setChatMessages((prev) => [...prev, { sender: 'ai', text: item.reply }]);
+            setIsTyping(false);
+        }, 650);
+    };
+
+    const maxCategoryVal = Math.max(...Object.values(categoryTotals), 100000);
+    const waSimUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+        'Halo INXDVI, saya baru mencoba Simulator Demo dan saya mau sistem seperti ini untuk bisnis saya.'
+    )}`;
 
     return (
         <div className="bg-white text-slate-900 border-2 border-slate-900 rounded-2xl shadow-[8px_8px_0px_0px_rgba(37,99,235,1)] overflow-hidden">
-            {/* Simulator Header Tabs */}
-            <div className="px-4 sm:px-6 py-4 bg-[#FAF6EE] border-b-2 border-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                    <span className="w-3 h-3 rounded-full bg-blue-600 border border-slate-900"></span>
+            {/* Header Bar */}
+            <div className="px-4 sm:px-6 py-4 bg-[#FAF6EE] border-b-2 border-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold uppercase tracking-wider">
+                        Data contoh
+                    </span>
                     <span className="text-base font-bold text-slate-900">
-                        Simulator Demo (Data Contoh)
+                        Simulator Interaktif INXDVI
                     </span>
                 </div>
 
+                {/* Tab List with layoutId Indicator */}
                 <div className="flex flex-wrap gap-2" role="tablist" aria-label="Tab Simulator Demo">
-                    {[
-                        { id: 'pos', label: 'Kasir POS', icon: ShoppingCart },
-                        { id: 'whatsapp', label: 'Balas Order WA', icon: MessageSquare },
-                        { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-                    ].map((tab) => {
+                    {TABS.map((tab) => {
                         const IconComp = tab.icon;
                         const active = activeTab === tab.id;
                         return (
@@ -144,44 +141,50 @@ export default function InteractiveSimulator() {
                                 role="tab"
                                 aria-selected={active}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`px-4 py-2 rounded-full text-sm font-bold border-2 border-slate-900 flex items-center gap-2 cursor-pointer transition-all ${
-                                    active
-                                        ? 'bg-blue-600 text-white shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]'
-                                        : 'bg-white text-slate-900 hover:bg-slate-50'
+                                className={`relative px-4 py-2 rounded-full text-sm font-bold border-2 border-slate-900 flex items-center gap-2 cursor-pointer transition-colors ${
+                                    active ? 'text-white' : 'bg-white text-slate-900 hover:bg-slate-50'
                                 }`}
                             >
-                                <IconComp size={15} />
-                                <span>{tab.label}</span>
+                                {active && (
+                                    <motion.span
+                                        layoutId="sim-tab-indicator"
+                                        transition={{ duration: MOTION_TOKENS.hoverDuration, ease: MOTION_TOKENS.ease }}
+                                        className="absolute inset-0 rounded-full bg-blue-600 -z-0"
+                                    />
+                                )}
+                                <IconComp size={15} className="relative z-10" />
+                                <span className="relative z-10">{tab.label}</span>
                             </button>
                         );
                     })}
                 </div>
             </div>
 
-            {/* Simulator Body */}
+            {/* Body */}
             <div className="p-5 sm:p-8">
                 <AnimatePresence mode="wait">
-                    {activeTab === 'pos' && (
+                    {activeTab === 'kasir' && (
                         <motion.div
-                            key="pos"
+                            key="kasir"
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.22 }}
+                            transition={{ duration: MOTION_TOKENS.hoverDuration, ease: MOTION_TOKENS.ease }}
                             className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
                         >
-                            {/* Left: Product Grid */}
+                            {/* Products */}
                             <div className="lg:col-span-7 space-y-4">
                                 <p className="text-base font-bold text-slate-900">
-                                    1. Klik produk contoh untuk masuk ke keranjang:
+                                    Klik produk untuk menambah ke keranjang:
                                 </p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-                                    {SAMPLE_PRODUCTS.map((product) => (
+                                    {SAMPLE_POS_PRODUCTS.map((product) => (
                                         <motion.button
                                             key={product.id}
                                             type="button"
                                             whileTap={{ scale: 0.96 }}
                                             whileHover={{ y: -2 }}
+                                            transition={{ duration: MOTION_TOKENS.hoverDuration }}
                                             onClick={() => addToCart(product)}
                                             className="p-4 bg-[#FDFBF7] hover:bg-blue-50 border-2 border-slate-900 rounded-xl text-left shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] cursor-pointer flex flex-col justify-between space-y-3"
                                         >
@@ -206,17 +209,15 @@ export default function InteractiveSimulator() {
                                 </div>
                             </div>
 
-                            {/* Right: Animated Cart & Receipt */}
+                            {/* Cart & Receipt */}
                             <div className="lg:col-span-5 bg-[#FAF6EE] border-2 border-slate-900 rounded-xl p-5 space-y-4">
                                 <div className="flex items-center justify-between border-b-2 border-slate-900/15 pb-3">
-                                    <span className="text-base font-bold text-slate-900">
-                                        2. Keranjang Transaksi
-                                    </span>
+                                    <span className="text-base font-bold text-slate-900">Keranjang</span>
                                     <motion.span
-                                        key={cartBounceKey}
-                                        initial={{ scale: 1.25 }}
+                                        key={totalQty}
+                                        initial={{ scale: 1.2 }}
                                         animate={{ scale: 1 }}
-                                        transition={{ duration: 0.2 }}
+                                        transition={{ duration: MOTION_TOKENS.hoverDuration }}
                                         className="px-3 py-0.5 rounded-full bg-blue-600 text-white text-sm font-bold"
                                     >
                                         {totalQty} item
@@ -229,10 +230,10 @@ export default function InteractiveSimulator() {
                                             {cart.map((item) => (
                                                 <motion.div
                                                     key={item.id}
-                                                    initial={{ opacity: 0, x: 16 }}
+                                                    initial={{ opacity: 0, x: 14 }}
                                                     animate={{ opacity: 1, x: 0 }}
-                                                    exit={{ opacity: 0, x: -16 }}
-                                                    transition={{ duration: 0.2 }}
+                                                    exit={{ opacity: 0, x: -14 }}
+                                                    transition={{ duration: MOTION_TOKENS.hoverDuration, ease: MOTION_TOKENS.ease }}
                                                     className="bg-white border border-slate-900 rounded-lg p-3 flex items-center justify-between gap-2"
                                                 >
                                                     <div className="min-w-0">
@@ -278,44 +279,44 @@ export default function InteractiveSimulator() {
                                     )}
                                 </AnimatePresence>
 
-                                {cart.length > 0 && (
+                                {!receipt && (
                                     <div className="pt-3 border-t-2 border-slate-900/15 space-y-3">
                                         <div className="flex items-center justify-between text-lg font-bold text-slate-900">
                                             <span>Total</span>
-                                            <span>Rp {totalAmount.toLocaleString('id-ID')}</span>
+                                            <motion.span
+                                                key={totalAmount}
+                                                initial={{ opacity: 0.5, y: -4 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ duration: MOTION_TOKENS.hoverDuration }}
+                                            >
+                                                Rp {totalAmount.toLocaleString('id-ID')}
+                                            </motion.span>
                                         </div>
-                                        <motion.button
+                                        <button
                                             type="button"
-                                            whileTap={{ scale: 0.98 }}
+                                            disabled={cart.length === 0}
                                             onClick={handlePay}
-                                            className="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-base font-bold rounded-xl border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-center justify-center gap-2 cursor-pointer"
+                                            className="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-base font-bold rounded-xl border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-center justify-center gap-2 cursor-pointer transition-colors"
                                         >
                                             <Receipt size={18} />
-                                            <span>Bayar &amp; Cetak Struk</span>
-                                        </motion.button>
+                                            <span>Bayar</span>
+                                        </button>
                                     </div>
                                 )}
 
-                                {cart.length === 0 && !receipt && (
-                                    <p className="text-base text-slate-600 py-6 text-center">
-                                        Keranjang kosong. Klik produk di sebelah kiri untuk mencoba.
-                                    </p>
-                                )}
-
-                                {/* Animated Receipt */}
                                 <AnimatePresence>
                                     {receipt && (
                                         <motion.div
-                                            initial={{ opacity: 0, y: 14, scale: 0.97 }}
-                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            initial={{ opacity: 0, y: 12 }}
+                                            animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0 }}
-                                            transition={{ duration: 0.25 }}
+                                            transition={{ duration: MOTION_TOKENS.enterDuration, ease: MOTION_TOKENS.ease }}
                                             className="bg-white border-2 border-dashed border-slate-900 rounded-xl p-4 space-y-3"
                                         >
                                             <div className="flex items-center justify-between">
                                                 <span className="flex items-center gap-1.5 text-sm font-bold text-emerald-700">
                                                     <CheckCircle2 size={16} />
-                                                    Struk Contoh Tercetak
+                                                    Struk Pembayaran
                                                 </span>
                                                 <span className="text-xs font-bold text-slate-500">
                                                     {receipt.number} · {receipt.time}
@@ -335,11 +336,11 @@ export default function InteractiveSimulator() {
                                             </div>
                                             <button
                                                 type="button"
-                                                onClick={() => setReceipt(null)}
-                                                className="text-sm font-bold text-blue-600 flex items-center gap-1 cursor-pointer"
+                                                onClick={handleReset}
+                                                className="w-full py-2.5 px-4 rounded-lg bg-[#FAF6EE] hover:bg-slate-100 border border-slate-900 text-sm font-bold text-slate-900 flex items-center justify-center gap-1.5 cursor-pointer"
                                             >
                                                 <RotateCcw size={14} />
-                                                <span>Transaksi Baru</span>
+                                                <span>Ulangi</span>
                                             </button>
                                         </motion.div>
                                     )}
@@ -348,24 +349,28 @@ export default function InteractiveSimulator() {
                         </motion.div>
                     )}
 
-                    {activeTab === 'whatsapp' && (
+                    {activeTab === 'balas' && (
                         <motion.div
-                            key="whatsapp"
+                            key="balas"
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.22 }}
+                            transition={{ duration: MOTION_TOKENS.hoverDuration, ease: MOTION_TOKENS.ease }}
                             className="max-w-3xl mx-auto space-y-4"
                         >
+                            <p className="text-base font-bold text-slate-900">
+                                Pilih pesan contoh untuk melihat balasan otomatis:
+                            </p>
                             <div className="flex flex-wrap gap-2">
-                                {['Pesan Kopi Susu Aren', 'Cek stok & kasir', 'Tanya cara order'].map((q) => (
+                                {SAMPLE_CHAT_PROMPTS.map((item, idx) => (
                                     <button
-                                        key={q}
+                                        key={idx}
                                         type="button"
-                                        onClick={() => sendChat(q)}
-                                        className="px-3.5 py-1.5 rounded-full bg-[#FAF6EE] hover:bg-blue-50 border border-slate-900 text-sm font-bold text-slate-900 cursor-pointer"
+                                        disabled={isTyping}
+                                        onClick={() => handleSelectPrompt(item)}
+                                        className="px-4 py-2 rounded-full bg-[#FAF6EE] hover:bg-blue-50 disabled:opacity-50 border border-slate-900 text-sm font-bold text-slate-900 cursor-pointer"
                                     >
-                                        {q}
+                                        {item.prompt}
                                     </button>
                                 ))}
                             </div>
@@ -376,7 +381,7 @@ export default function InteractiveSimulator() {
                                         key={i}
                                         initial={{ opacity: 0, y: 8 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ duration: 0.2 }}
+                                        transition={{ duration: MOTION_TOKENS.hoverDuration }}
                                         className={`flex items-start gap-2.5 ${
                                             msg.sender === 'user' ? 'justify-end' : 'justify-start'
                                         }`}
@@ -402,30 +407,14 @@ export default function InteractiveSimulator() {
                                         )}
                                     </motion.div>
                                 ))}
-                            </div>
 
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    sendChat();
-                                }}
-                                className="flex gap-2"
-                            >
-                                <input
-                                    type="text"
-                                    value={chatInput}
-                                    onChange={(e) => setChatInput(e.target.value)}
-                                    placeholder='Ketik pesan contoh, mis. "pesan kopi"...'
-                                    className="flex-1 px-4 py-3 bg-white border-2 border-slate-900 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
-                                />
-                                <button
-                                    type="submit"
-                                    className="px-5 py-3 bg-blue-600 text-white font-bold rounded-xl border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-center gap-2 cursor-pointer"
-                                >
-                                    <Send size={18} />
-                                    <span className="hidden sm:inline">Kirim</span>
-                                </button>
-                            </form>
+                                {isTyping && (
+                                    <div className="flex items-center gap-2 text-sm font-bold text-slate-600">
+                                        <Bot size={16} className="text-blue-600" />
+                                        <span>Sedang mengetik...</span>
+                                    </div>
+                                )}
+                            </div>
                         </motion.div>
                     )}
 
@@ -435,66 +424,68 @@ export default function InteractiveSimulator() {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.22 }}
-                            className="space-y-5"
+                            transition={{ duration: MOTION_TOKENS.hoverDuration, ease: MOTION_TOKENS.ease }}
+                            className="space-y-6"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <p className="text-base font-bold text-slate-900">
-                                    Contoh Pantauan Order Masuk (Data Simulasi)
-                                </p>
-                                <div className="flex flex-wrap gap-2">
-                                    {['Semua', 'Kasir Toko', 'Order WhatsApp'].map((ch) => (
-                                        <button
-                                            key={ch}
-                                            type="button"
-                                            onClick={() => setChannelFilter(ch)}
-                                            className={`px-3.5 py-1.5 rounded-full text-sm font-bold border border-slate-900 cursor-pointer ${
-                                                channelFilter === ch
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'bg-[#FAF6EE] text-slate-900'
-                                            }`}
-                                        >
-                                            {ch}
-                                        </button>
-                                    ))}
+                                <div>
+                                    <h3 className="text-xl font-display font-bold text-slate-900">
+                                        Ringkasan Penjualan per Kategori (Data Contoh)
+                                    </h3>
+                                    <p className="text-sm text-slate-600">
+                                        Grafik otomatis ikut berubah setiap kali Anda menyelesaikan transaksi di tab Kasir.
+                                    </p>
                                 </div>
+                                <span className="px-3.5 py-1.5 rounded-full bg-[#FAF6EE] border border-slate-900 text-sm font-bold">
+                                    Total Transaksi Simulasi: {completedCount}
+                                </span>
                             </div>
 
-                            <div className="space-y-3">
-                                {filteredDashboardOrders.map((ord) => (
-                                    <div
-                                        key={ord.id}
-                                        className="p-4 bg-[#FDFBF7] border-2 border-slate-900 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                                    >
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-sm font-bold text-blue-600">{ord.id}</span>
-                                                <span className="px-2.5 py-0.5 bg-white border border-slate-900 rounded-full text-xs font-bold">
-                                                    {ord.channel}
-                                                </span>
+                            {/* Live Bar Chart */}
+                            <div className="bg-[#FAF6EE] border-2 border-slate-900 rounded-xl p-6 space-y-5">
+                                {Object.entries(categoryTotals).map(([category, amount]) => {
+                                    const ratio = Math.max(0.12, Math.min(1, amount / maxCategoryVal));
+                                    return (
+                                        <div key={category} className="space-y-1.5">
+                                            <div className="flex justify-between text-base font-bold text-slate-900">
+                                                <span>{category}</span>
+                                                <span>Rp {amount.toLocaleString('id-ID')}</span>
                                             </div>
-                                            <p className="text-base font-bold text-slate-900 mt-1">{ord.items}</p>
+                                            <div className="h-6 bg-white border-2 border-slate-900 rounded-full overflow-hidden">
+                                                <motion.div
+                                                    initial={{ scaleX: 0 }}
+                                                    animate={{ scaleX: ratio }}
+                                                    transition={{ duration: MOTION_TOKENS.enterDuration, ease: MOTION_TOKENS.ease }}
+                                                    className="h-full bg-blue-600 origin-left"
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="flex items-center justify-between sm:justify-end gap-4">
-                                            <span className="text-base font-bold text-slate-900">
-                                                Rp {ord.total.toLocaleString('id-ID')}
-                                            </span>
-                                            <span
-                                                className={`px-3 py-1 rounded-full text-xs font-bold border border-slate-900 ${
-                                                    ord.status === 'Selesai'
-                                                        ? 'bg-emerald-100 text-emerald-800'
-                                                        : 'bg-amber-100 text-amber-800'
-                                                }`}
-                                            >
-                                                {ord.status}
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
+
+                {/* Bottom CTA */}
+                <div className="mt-6 pt-5 border-t-2 border-slate-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <p className="text-sm font-medium text-slate-600">
+                        Seluruh angka dan item di atas adalah data contoh untuk simulasi.
+                    </p>
+                    <a
+                        href={waSimUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => {
+                            trackPixelEvent('Contact', { position: 'simulator_cta' });
+                            trackGaEvent('whatsapp_click', { position: 'simulator_cta' });
+                        }}
+                        className="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-base font-bold border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] flex items-center justify-center gap-2 shrink-0"
+                    >
+                        <MessageSquare size={18} />
+                        <span>Saya mau seperti ini</span>
+                    </a>
+                </div>
             </div>
         </div>
     );

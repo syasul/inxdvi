@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, MessageSquare, ArrowRight } from 'lucide-react';
 import { trackPixelEvent, trackGaEvent } from '../utils/pixel';
+import { MOTION_TOKENS } from '../data/motionTokens';
 import FloatingWhatsApp from './FloatingWhatsApp';
 
 export default function Footer({ settings }) {
@@ -12,7 +14,7 @@ export default function Footer({ settings }) {
 
     return (
         <>
-            <footer className="bg-slate-900 text-white rounded-t-[2rem] md:rounded-t-[3rem] border-t-2 border-slate-900 pt-16 pb-6 overflow-hidden">
+            <footer className="bg-slate-900 text-white rounded-t-[32px] border-t-2 border-slate-900 pt-16 pb-6 overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-14">
                     {/* Big Closing CTA Banner */}
                     <div className="bg-blue-600 border-2 border-white/20 rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -113,11 +115,17 @@ export default function Footer({ settings }) {
                     </div>
                 </div>
 
-                {/* Full-width INXDVI display typography */}
-                <div className="mt-8 px-2 select-none pointer-events-none" aria-hidden="true">
-                    <p className="text-[20vw] leading-[0.82] font-display font-bold tracking-tighter text-center text-white/10">
+                {/* Full-width INXDVI display typography rising when in view */}
+                <div className="mt-8 px-2 select-none pointer-events-none overflow-hidden" aria-hidden="true">
+                    <motion.p
+                        initial={{ opacity: 0, y: 40 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: MOTION_TOKENS.enterDuration, ease: MOTION_TOKENS.ease }}
+                        className="text-[20vw] leading-[0.82] font-display font-bold tracking-tighter text-center text-white/10"
+                    >
                         INXDVI
-                    </p>
+                    </motion.p>
                 </div>
             </footer>
             <FloatingWhatsApp settings={settings} />
