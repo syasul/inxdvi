@@ -20,7 +20,7 @@ export default function ServiceList({ items }) {
     return (
         <section
             id="solusi"
-            className="bg-[#FDFBF7] text-slate-900 rounded-t-[32px] -mt-6 relative z-20 py-20 px-4 sm:px-6 border-t-2 border-slate-900"
+            className="scroll-mt-24 bg-[#FDFBF7] text-slate-900 rounded-t-[32px] -mt-6 relative z-20 py-20 px-4 sm:px-6 border-t-2 border-slate-900"
         >
             <div className="max-w-7xl mx-auto space-y-10">
                 <motion.div

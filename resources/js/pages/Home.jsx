@@ -148,7 +148,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
             {/* 3. MASALAH (#masalah) — Dark Rounded Section (32px) */}
             <section
                 id="masalah"
-                className="bg-slate-900 text-white rounded-t-[32px] -mt-4 relative z-10 py-20 px-4 sm:px-6 border-t-2 border-slate-900"
+                className="scroll-mt-24 bg-slate-900 text-white rounded-t-[32px] -mt-4 relative z-10 py-20 px-4 sm:px-6 border-t-2 border-slate-900"
             >
                 <div className="max-w-7xl mx-auto">
                     <motion.div
@@ -322,7 +322,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
             {packages && packages.length > 0 && (
                 <section
                     id="penawaran"
-                    className="bg-white text-slate-900 rounded-t-[32px] -mt-6 relative z-40 py-20 px-4 sm:px-6 border-t-2 border-slate-900"
+                    className="scroll-mt-24 bg-white text-slate-900 rounded-t-[32px] -mt-6 relative z-40 py-20 px-4 sm:px-6 border-t-2 border-slate-900"
                 >
                     <div className="max-w-7xl mx-auto">
                         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
@@ -467,7 +467,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                     </div>
                 </div>
 
-                <div id="konsultasi" className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pb-8">
+                <div id="konsultasi" className="scroll-mt-28 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pb-8">
                     <div className="lg:col-span-5 space-y-5">
                         <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
                             Mulai Diskusi
