@@ -368,8 +368,11 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                             <span>Jasa Pembuatan Website &amp; Aplikasi Bisnis</span>
                         </div>
 
-                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold text-slate-900 tracking-tight leading-[1.12]">
-                            Web &amp; aplikasi yang bikin bisnismu lebih gampang dapat order
+                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold text-slate-900 tracking-tight leading-[1.14]">
+                            Web &amp; aplikasi yang bikin bisnismu{' '}
+                            <span className="bg-blue-100 px-2 border-b-4 border-blue-600 inline-block">
+                                lebih gampang dapat order
+                            </span>
                         </h1>
 
                         <p className="text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-2xl">
@@ -426,7 +429,10 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                         className="lg:col-span-5 will-change-transform relative"
                         style={{ transform: `translate3d(0, ${parallaxY}px, 0)` }}
                     >
-                        <div className="bg-white border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)] overflow-hidden">
+                        <div className="hidden sm:block absolute -top-4 -right-3 z-20 bg-blue-600 text-white border-2 border-slate-900 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] rotate-3 animate-wiggle-badge">
+                            Siap Order 24/7
+                        </div>
+                        <div className="bg-white border-2 border-slate-900 shadow-[10px_10px_0px_0px_rgba(37,99,235,1)] overflow-hidden relative z-10">
                             <div className="px-4 py-2.5 bg-[#FAF6EE] border-b-2 border-slate-900 flex items-center justify-between">
                                 <div className="flex items-center gap-1.5">
                                     <span className="w-3 h-3 rounded-full bg-rose-400 border border-slate-900"></span>
@@ -512,7 +518,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
             )}
 
             {/* 3. MASALAH (#masalah) */}
-            <section id="masalah" className="py-20 px-4 sm:px-6 bg-[#FAF6EE] border-b-2 border-slate-900">
+            <section id="masalah" className="py-20 px-4 sm:px-6 bg-[#FAF6EE] retro-dots border-b-2 border-slate-900">
                 <div className="max-w-7xl mx-auto">
                     <div className="max-w-2xl mb-12 space-y-3 reveal-fade-up">
                         <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
@@ -531,7 +537,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                             <div
                                 key={idx}
                                 style={{ transitionDelay: `${idx * 60}ms` }}
-                                className="bg-white border-2 border-slate-900 p-6 sm:p-7 shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 transition-all reveal-fade-up flex flex-col justify-between space-y-5"
+                                className="bg-white border-2 border-slate-900 border-t-8 border-t-rose-500 p-6 sm:p-7 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 hover:shadow-[8px_8px_0px_0px_rgba(15,23,42,1)] transition-all reveal-fade-up flex flex-col justify-between space-y-5"
                             >
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
@@ -603,7 +609,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                             <div
                                 key={item.id || idx}
                                 style={{ transitionDelay: `${idx * 60}ms` }}
-                                className="bg-[#FDFBF7] border-2 border-slate-900 p-6 sm:p-8 shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 transition-all reveal-fade-up space-y-5"
+                                className="bg-[#FDFBF7] border-2 border-slate-900 border-t-8 border-t-blue-600 p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 hover:shadow-[8px_8px_0px_0px_rgba(37,99,235,1)] transition-all reveal-fade-up space-y-5"
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div className="w-12 h-12 bg-blue-600 text-white border-2 border-slate-900 flex items-center justify-center shrink-0">
@@ -639,26 +645,26 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                 </div>
             </section>
 
-            {/* 5. DEMO UNGGULAN (3 Kartu + Simulasi Interaktif Data Contoh) */}
-            <section className="py-20 px-4 sm:px-6 bg-[#FDFBF7] border-b-2 border-slate-900">
+            {/* 5. DEMO UNGGULAN (Dark Contrast Section: 3 Kartu + Simulasi Interaktif Data Contoh) */}
+            <section className="py-20 px-4 sm:px-6 bg-slate-900 text-white border-b-2 border-slate-900">
                 <div className="max-w-7xl mx-auto space-y-14">
                     <div>
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal-fade-up">
                             <div className="max-w-2xl space-y-3">
-                                <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
+                                <span className="inline-block px-3 py-1 bg-blue-600 text-white border border-white/20 text-sm font-bold uppercase tracking-wider">
                                     Demo Unggulan
                                 </span>
-                                <h2 className="text-2xl sm:text-4xl font-display font-bold text-slate-900 leading-tight">
+                                <h2 className="text-2xl sm:text-4xl font-display font-bold text-white leading-tight">
                                     Lihat Cara Kerja Sistem Sebelum Memesan
                                 </h2>
-                                <p className="text-base text-slate-700 leading-relaxed">
+                                <p className="text-base text-slate-300 leading-relaxed">
                                     Semua demo menggunakan data contoh agar Anda bisa langsung mencoba alur sistem tanpa risiko.
                                 </p>
                             </div>
                             <a
                                 href="/demo"
                                 onClick={() => trackGaEvent('open_demo', { source: 'home_section_link' })}
-                                className="inline-flex items-center gap-2 text-base font-bold text-blue-600 hover:underline shrink-0"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-slate-900 border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(37,99,235,1)] text-base font-bold hover:bg-slate-50 shrink-0"
                             >
                                 <span>Lihat Semua Demo</span>
                                 <ArrowRight size={18} />
@@ -673,42 +679,50 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                                     <div
                                         key={demo.id || idx}
                                         style={{ transitionDelay: `${idx * 60}ms` }}
-                                        className="bg-white border-2 border-slate-900 p-6 sm:p-7 shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-1 transition-all reveal-fade-up flex flex-col justify-between space-y-6"
+                                        className="bg-white text-slate-900 border-2 border-slate-900 shadow-[6px_6px_0px_0px_rgba(37,99,235,1)] hover:-translate-y-1 transition-all reveal-fade-up flex flex-col justify-between overflow-hidden"
                                     >
-                                        <div className="space-y-3">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <div className="w-10 h-10 bg-blue-50 border-2 border-slate-900 flex items-center justify-center text-blue-600">
-                                                    <IconComp size={20} />
+                                        <div>
+                                            <div className="px-4 py-2.5 bg-[#FAF6EE] border-b-2 border-slate-900 flex items-center justify-between">
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+                                                    <span className="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
                                                 </div>
                                                 {demo.industry && (
-                                                    <span className="px-3 py-1 bg-[#FAF6EE] border border-slate-900 text-sm font-bold text-slate-800">
+                                                    <span className="text-xs font-bold text-blue-600 uppercase">
                                                         {demo.industry}
                                                     </span>
                                                 )}
                                             </div>
-                                            <h3 className="text-xl font-display font-bold text-slate-900">
-                                                {demo.title}
-                                            </h3>
-                                            <p className="text-base text-slate-700 leading-relaxed">
-                                                {demo.description}
-                                            </p>
+                                            <div className="p-6 sm:p-7 space-y-3">
+                                                <div className="w-11 h-11 bg-blue-50 border-2 border-slate-900 flex items-center justify-center text-blue-600">
+                                                    <IconComp size={22} />
+                                                </div>
+                                                <h3 className="text-xl font-display font-bold text-slate-900">
+                                                    {demo.title}
+                                                </h3>
+                                                <p className="text-base text-slate-700 leading-relaxed">
+                                                    {demo.description}
+                                                </p>
+                                            </div>
                                         </div>
 
-                                        <a
-                                            href={isExternal ? demo.url : '/demo'}
-                                            target={isExternal ? '_blank' : undefined}
-                                            rel={isExternal ? 'noopener noreferrer' : undefined}
-                                            onClick={() =>
-                                                trackGaEvent('open_demo', {
-                                                    demo_title: demo.title,
-                                                    source: 'home_demo_card',
-                                                })
-                                            }
-                                            className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white text-base font-bold border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] transition-all flex items-center justify-center gap-2"
-                                        >
-                                            <span>Coba Demo</span>
-                                            <ExternalLink size={16} />
-                                        </a>
+                                        <div className="px-6 sm:px-7 pb-6 sm:pb-7">
+                                            <a
+                                                href={isExternal ? demo.url : '/demo'}
+                                                target={isExternal ? '_blank' : undefined}
+                                                rel={isExternal ? 'noopener noreferrer' : undefined}
+                                                onClick={() =>
+                                                    trackGaEvent('open_demo', {
+                                                        demo_title: demo.title,
+                                                        source: 'home_demo_card',
+                                                    })
+                                                }
+                                                className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white text-base font-bold border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] transition-all flex items-center justify-center gap-2"
+                                            >
+                                                <span>Coba Demo</span>
+                                                <ExternalLink size={16} />
+                                            </a>
+                                        </div>
                                     </div>
                                 );
                             })}
@@ -716,7 +730,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                     </div>
 
                     {/* Interactive Mini-Sandbox (Data Contoh) */}
-                    <div className="bg-white border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)] reveal-fade-up overflow-hidden">
+                    <div className="bg-white text-slate-900 border-2 border-slate-900 shadow-[8px_8px_0px_0px_rgba(37,99,235,1)] reveal-fade-up overflow-hidden">
                         <div className="px-5 py-3.5 bg-[#FAF6EE] border-b-2 border-slate-900 flex flex-wrap items-center justify-between gap-3">
                             <span className="text-base font-bold text-slate-900">
                                 Simulasi Interaktif (Data Contoh)
@@ -978,8 +992,11 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
                                     return (
                                         <div
                                             key={item.step}
-                                            className="w-[84vw] sm:w-[330px] lg:w-[400px] shrink-0 snap-start bg-[#FDFBF7] border-2 border-slate-900 p-7 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] flex flex-col justify-between space-y-6"
+                                            className="w-[84vw] sm:w-[330px] lg:w-[400px] shrink-0 snap-start bg-[#FDFBF7] border-2 border-slate-900 p-7 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] flex flex-col justify-between space-y-6 relative overflow-hidden"
                                         >
+                                            <span className="absolute -bottom-4 right-3 text-8xl font-display font-bold text-slate-900/[0.04] select-none pointer-events-none" aria-hidden="true">
+                                                {item.step}
+                                            </span>
                                             <div className="space-y-4">
                                                 <div className="flex items-center justify-between">
                                                     <span className="px-3.5 py-1 bg-blue-600 text-white border border-slate-900 text-sm font-bold">
@@ -1155,7 +1172,7 @@ export default function Home({ services, packages, faqs, appDemos, settings, hom
             </section>
 
             {/* 10. AJAKAN PENUTUP & FORM 3 ISIAN (#konsultasi) */}
-            <section id="konsultasi" className="py-20 px-4 sm:px-6 bg-[#FAF6EE]">
+            <section id="konsultasi" className="py-20 px-4 sm:px-6 bg-[#FAF6EE] retro-dots">
                 <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                     <div className="lg:col-span-5 space-y-5 reveal-fade-up">
                         <span className="text-sm font-bold uppercase tracking-wider text-blue-600 block">
